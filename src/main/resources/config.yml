@@ -1,0 +1,10 @@
+database:
+  url: jdbc:mariadb://127.0.0.1:3306/auction
+  user: auction
+  password: change-me
+  pool-size: 10
+
+# Whole coins only.
+starting-balance: 1000
+max-price: 1000000000
+listing-hours: 48

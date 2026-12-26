@@ -1,0 +1,11 @@
+# Test database only. The tests delete all rows in it.
+services:
+  mariadb:
+    image: mariadb:11.8
+    ports:
+      - "127.0.0.1:3307:3306"
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+      MARIADB_DATABASE: auction_test
+      MARIADB_USER: auction
+      MARIADB_PASSWORD: auction

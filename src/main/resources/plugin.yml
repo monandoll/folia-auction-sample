@@ -1,0 +1,13 @@
+name: AuctionSample
+version: 0.1.0
+main: auction.bukkit.AuctionPlugin
+api-version: '26.3'
+folia-supported: true
+description: Auction house sample that keeps money and items safe across crashes
+libraries:
+  - com.zaxxer:HikariCP:7.1.0
+  - org.mariadb.jdbc:mariadb-java-client:3.5.11
+commands:
+  ah:
+    description: Auction house
+    usage: /ah [list|sell|buy|cancel|claim|balance]
