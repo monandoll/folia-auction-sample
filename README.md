@@ -46,7 +46,38 @@ To use another test database, set `AUCTION_TEST_URL`, `AUCTION_TEST_USER` and `A
 
 The tests cover 50 buyers on one listing, players buying from each other, buying against cancelling and expiry, random
 trades by 8 players, a connection cut during COMMIT, and a JVM killed at 8 different steps. Inventories are simulated
-with files, so the Bukkit classes are not covered by these tests.
+with files, so the Bukkit classes are not covered by these tests. They were checked by hand, see below.
+
+Last full run: 98 tests, all passed (Java 25.0.5.1, Gradle 9.9.4, MariaDB 11.8.10, Windows 11).
+
+## Checked on a Folia server
+
+Checked on 27 December 2026 on a local test server: Folia 26.3 build 31, MariaDB 11.8.10, two players on the same
+computer. The server ran with `online-mode=false`. The second player only had an offline name, not a second Minecraft
+account. After each step the database, the player files and the server log were compared. This check was also done
+with AI assistance.
+
+- The plugin starts, loads HikariCP and the MariaDB driver through `libraries`, and connects.
+- Sell, buy, cancel, claim, list and balance work. A second claim of the same item gives nothing. Buying your own
+  listing changes nothing.
+- Buying with a full inventory takes the money once and keeps the item waiting. `/ah claim` hands it over after a slot
+  is free.
+- A session with sell, cancel, buy and claim left no errors in the server log, including thread check errors.
+- The server process was killed with `Runtime.halt()` at each of the 8 steps below. After the next login there was
+  exactly one copy of the item and both balances matched the ledger.
+
+| Killed at | After the next login |
+|---|---|
+| `sell.prepared`, `sell.taken` | The seller still has the item, the listing is cancelled |
+| `sell.saved`, `sell.activated` | The item is listed and not in the inventory |
+| `purchase.beforeCommit` | Nobody paid, the listing is still active |
+| `purchase.committed`, `delivery.given` | Paid once, the item is handed over at login |
+| `delivery.saved` | Paid once, the item is there and is not handed over again |
+
+The code that kills the server is not part of this branch.
+
+Not checked on a real server: many buyers at the same moment, expiry, players in different regions, load, and a power
+failure or operating system crash. The first two are covered by the tests with simulated inventories.
 
 ## Commands
 
